@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Disaster Tweet Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Disaster Tweet Classifier</h1>
+      <p class="subtitle">Paste a tweet and the model will tell you whether it looks like a real disaster report.</p>
+    </header>
+
+    <form action="/predict" method="post" class="card">
+      <label for="text">Tweet text</label>
+      <textarea id="text" name="text" rows="4" placeholder="e.g. Massive wildfire spreading near La Ronge, evacuations underway..." required>{{ text or '' }}</textarea>
+      <button type="submit">Classify</button>
+    </form>
+
+    {% if error %}
+      <div class="card alert">{{ error }}</div>
+    {% endif %}
+
+    {% if result %}
+      {% set pct = (result.probability * 100) | round(1) %}
+      <section class="card result {{ 'disaster' if result.label == 1 else 'safe' }}">
+        <div class="result-header">
+          <span class="badge">{{ result.label_name.replace('_', ' ').upper() }}</span>
+          <span class="prob">{{ pct }}% disaster probability</span>
+        </div>
+        <div class="meter">
+          <div class="meter-fill" style="width: {{ pct }}%"></div>
+        </div>
+        <blockquote>“{{ result.text }}”</blockquote>
+      </section>
+    {% endif %}
+
+    <footer>
+      <small>API: <code>{{ api_url }}</code></small>
+    </footer>
+  </main>
+</body>
+</html>
